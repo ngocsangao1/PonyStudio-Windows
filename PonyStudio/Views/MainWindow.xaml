@@ -1,0 +1,46 @@
+<Window x:Class="PonyStudio.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:PonyStudio.Views"
+        xmlns:manage="clr-namespace:PonyStudio.Views.Manage"
+        xmlns:viewmode="clr-namespace:PonyStudio.Views.ViewMode"
+        xmlns:compare="clr-namespace:PonyStudio.Views.Compare"
+        xmlns:develop="clr-namespace:PonyStudio.Views.Develop"
+        Title="{Binding WindowTitle}"
+        Width="1360" Height="860"
+        MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBgBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar -->
+        <views:TopBarView Grid.Row="0"/>
+
+        <!-- 4 Working Modes -->
+        <Grid Grid.Row="1">
+            <manage:ManageModeView x:Name="ManageView" Visibility="{Binding IsManageMode, Converter={StaticResource BoolToVis}}"/>
+            <viewmode:ViewModeView Visibility="{Binding IsViewMode, Converter={StaticResource BoolToVis}}"/>
+            <compare:CompareModeView Visibility="{Binding IsCompareMode, Converter={StaticResource BoolToVis}}"/>
+            <develop:DevelopModeView Visibility="{Binding IsDevelopMode, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- Toast Notification Overlay -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
+                    Background="#E61E293B" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,7" IsHitTestVisible="False"
+                    Visibility="{Binding HasToast, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding ToastMessage}" Foreground="White" FontSize="12.5" FontWeight="SemiBold"/>
+            </Border>
+        </Grid>
+
+        <!-- Centered Bottom Status Bar -->
+        <views:StatusBarView Grid.Row="2"/>
+    </Grid>
+</Window>

@@ -1,0 +1,145 @@
+<UserControl x:Class="PonyStudio.Views.Manage.InspectorSidebarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PonyStudio.Controls"
+             Background="{StaticResource SidebarBgBrush}">
+    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="1,0,0,0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Tabs: Organize | Properties -->
+            <Border Grid.Row="0" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="8,6">
+                <UniformGrid Columns="2">
+                    <Button x:Name="BtnOrganizeTab" Content="Organize" Style="{StaticResource DarkButtonStyle}" Margin="0,0,3,0" Click="TabOrganize_Click"/>
+                    <Button x:Name="BtnPropertiesTab" Content="Properties" Style="{StaticResource DarkButtonStyle}" Margin="3,0,0,0" Click="TabProperties_Click"/>
+                </UniformGrid>
+            </Border>
+
+            <!-- Organize Panel -->
+            <ScrollViewer x:Name="OrganizePanel" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Đánh dấu &amp; Đánh giá ảnh" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+
+                    <Button Content="✓ Bật/tắt đánh dấu ảnh đang chọn" Style="{StaticResource DarkButtonStyle}" HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="ToggleFlag_Click"/>
+
+                    <!-- Star Rating -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Sao:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                        <Button Content="0" Style="{StaticResource DarkButtonStyle}" Width="26" Padding="2" Margin="0,0,3,0" Click="Rating_Click" Tag="0"/>
+                        <Button Content="1★" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="2" Margin="0,0,3,0" Click="Rating_Click" Tag="1"/>
+                        <Button Content="2★" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="2" Margin="0,0,3,0" Click="Rating_Click" Tag="2"/>
+                        <Button Content="3★" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="2" Margin="0,0,3,0" Click="Rating_Click" Tag="3"/>
+                        <Button Content="4★" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="2" Margin="0,0,3,0" Click="Rating_Click" Tag="4"/>
+                        <Button Content="5★" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="2" Click="Rating_Click" Tag="5"/>
+                    </StackPanel>
+
+                    <!-- 7 Color Labels -->
+                    <TextBlock Text="Nhãn màu:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,4"/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Content="×" ToolTip="Bỏ màu" Width="24" Height="24" Margin="2" Style="{StaticResource DarkButtonStyle}" Padding="0" Click="ColorLabel_Click" Tag="0"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#D94545" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="1"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#E68533" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="2"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#E0C73D" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="3"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#4DB861" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="4"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#458AE0" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="5"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#9E5CD1" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="6"/>
+                        <Button Width="24" Height="24" Margin="2" Background="#8F949E" BorderThickness="0" Cursor="Hand" Click="ColorLabel_Click" Tag="7"/>
+                    </WrapPanel>
+
+                    <!-- Case Tags for Current Folder -->
+                    <TextBlock Text="Nhãn ca bệnh (thư mục hiện tại)" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,4,0,6"/>
+                    <WrapPanel x:Name="FolderTagsWrap" Margin="0,0,0,6"/>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Thêm" Style="{StaticResource DarkButtonStyle}" Padding="8,4" Margin="4,0,0,0" Click="QuickAddFolderTag_Click"/>
+                        <TextBox x:Name="QuickTagInput" Style="{StaticResource DarkTextBoxStyle}" ToolTip="Nhập nhãn ca bệnh mới"/>
+                    </DockPanel>
+
+                    <!-- Patient Folder Note -->
+                    <TextBlock Text="Ghi chú bệnh nhân (theo thư mục)" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding CurrentFolderNote, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource DarkTextBoxStyle}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="76" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10"/>
+
+                    <!-- Selected Photo Note -->
+                    <TextBlock Text="Ghi chú ảnh đang chọn" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding SelectedPhotoNote, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource DarkTextBoxStyle}"
+                             IsEnabled="{Binding HasSelectedPhoto}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="64" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12"/>
+
+                    <!-- Filters -->
+                    <TextBlock Text="Bộ lọc nhanh trong thư mục" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+                    <CheckBox Content="Chỉ hiện ảnh đã đánh dấu ✓" IsChecked="{Binding FilterTaggedOnly}" Margin="0,0,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Tối thiểu sao:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="11"/>
+                        <ComboBox Width="90" SelectedIndex="{Binding FilterMinRating}">
+                            <ComboBoxItem Content="Tất cả"/>
+                            <ComboBoxItem Content="1★+"/>
+                            <ComboBoxItem Content="2★+"/>
+                            <ComboBoxItem Content="3★+"/>
+                            <ComboBoxItem Content="4★+"/>
+                            <ComboBoxItem Content="5★"/>
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Properties Panel (EXIF & Histogram) -->
+            <ScrollViewer x:Name="PropertiesPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Biểu đồ màu (RGB Histogram)" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+                    <controls:HistogramControl Histogram="{Binding SelectedHistogram}" Height="96" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Thông tin ảnh &amp; EXIF" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Tên file:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedPhoto.FileName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Kích thước:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedExif.DimensionsText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Dung lượng:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedPhoto.FormattedSize}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Máy ảnh:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedExif.CameraDisplayName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Ống kính:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedExif.LensModel}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="ISO:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedExif.IsoText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Khẩu độ:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedExif.ApertureText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Tốc độ:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SelectedExif.ShutterText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Tiêu cự:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3"/>
+                        <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding SelectedExif.FocalLengthText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,3"/>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

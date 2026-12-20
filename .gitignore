@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+
+# macOS / Windows metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.sln.iml

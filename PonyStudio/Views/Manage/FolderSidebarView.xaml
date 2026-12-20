@@ -1,0 +1,152 @@
+<UserControl x:Class="PonyStudio.Views.Manage.FolderSidebarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:PonyStudio.Models"
+             Background="{StaticResource SidebarBgBrush}">
+    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,1,0">
+        <ScrollViewer x:Name="SidebarScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="6,8,6,16">
+
+                <!-- 1. FAVORITES (Flat shortcuts, NO disclosure triangle) -->
+                <Grid Margin="2,0,2,4">
+                    <Button Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Cursor="Hand" Click="ToggleFavorites_Click" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▾" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" FontSize="11"/>
+                            <TextBlock Text="FAVORITES" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Favorites}" Visibility="{Binding FavoritesExpanded, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="4" Padding="8,5" Margin="0,1" Cursor="Hand"
+                                    Background="Transparent" MouseLeftButtonUp="FavoriteItem_Click"
+                                    Tag="{Binding FullPath}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource ControlSurfaceBrush}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="★" Foreground="#F59E0B" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 2. NHÃN CA BỆNH (Case Tags) -->
+                <Grid Margin="2,4,2,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Cursor="Hand" Click="ToggleCaseTags_Click" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▾" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" FontSize="11"/>
+                            <TextBlock Text="NHÃN CA BỆNH" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="1" Content="Bỏ lọc" FontSize="10" Padding="5,1" Margin="0,0,4,0"
+                            Style="{StaticResource DarkButtonStyle}"
+                            Visibility="{Binding HasCaseTagFilter, Converter={StaticResource BoolToVis}}"
+                            Click="ClearCaseTags_Click"/>
+                    <Button Grid.Column="2" Content="+" ToolTip="Thêm nhãn ca bệnh mới" FontSize="12" FontWeight="Bold"
+                            Width="22" Height="20" Padding="0" Style="{StaticResource DarkButtonStyle}"
+                            Click="AddCaseTag_Click"/>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding CaseTagItems}" Visibility="{Binding CaseTagsExpanded, Converter={StaticResource BoolToVis}}" Margin="2,2,2,10">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="10" Padding="8,3" Margin="2" Cursor="Hand"
+                                    MouseLeftButtonUp="CaseTagPill_Click"
+                                    Tag="{Binding Name}">
+                                <Border.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Đổi tên nhãn..." Click="RenameCaseTag_Click" Tag="{Binding Name}"/>
+                                        <MenuItem Header="Xóa nhãn..." Click="DeleteCaseTag_Click" Tag="{Binding Name}"/>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource ControlSurfaceBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            </DataTrigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Opacity" Value="0.9"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Count, StringFormat=' ({0})'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 3. LOCAL (Full Windows Drive & Folder Tree) -->
+                <Grid Margin="2,4,2,4">
+                    <Button Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Cursor="Hand" Click="ToggleLocal_Click" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▾" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" FontSize="11"/>
+                            <TextBlock Text="LOCAL" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <TreeView x:Name="LocalTree"
+                          ItemsSource="{Binding LocalRoots}"
+                          Visibility="{Binding LocalExpanded, Converter={StaticResource BoolToVis}}"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          TreeViewItem.Expanded="LocalTree_Expanded"
+                          SelectedItemChanged="LocalTree_SelectedItemChanged">
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="Padding" Value="2,2"/>
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
+                            <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown"/>
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="{x:Type models:FolderNode}" ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal" Margin="1,2">
+                                <TextBlock Text="📁" FontSize="12" Margin="0,0,5,0" Foreground="#60A5FA"/>
+                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

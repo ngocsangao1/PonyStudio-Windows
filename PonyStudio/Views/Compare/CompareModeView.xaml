@@ -1,0 +1,80 @@
+<UserControl x:Class="PonyStudio.Views.Compare.CompareModeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PonyStudio.Controls"
+             Background="#111214">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Compare Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="10,5">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="← Quản lý (Esc)" Style="{StaticResource DarkButtonStyle}" Margin="0,0,10,0" Click="BackToManage_Click"/>
+                <CheckBox Content="Đồng bộ Zoom &amp; Kéo rê (Sync Zoom &amp; Pan)" IsChecked="{Binding CompareSyncZoom}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Button Content="Fit cả 2 ảnh" Style="{StaticResource DarkButtonStyle}" Margin="0,0,6,0" Click="FitBoth_Click"/>
+                <Button Content="100% cả 2 ảnh" Style="{StaticResource DarkButtonStyle}" Margin="0,0,12,0" Click="Zoom100Both_Click"/>
+                <TextBlock Text="Bấm vào khung Trái hoặc Phải rồi chọn ảnh ở dải dưới để thay thế tức thì."
+                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Fixed 50% / 50% Split -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Slot -->
+            <Border x:Name="LeftSlotBorder" Grid.Column="0" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2"
+                    MouseDown="LeftSlot_MouseDown">
+                <Grid>
+                    <controls:ZoomableImageControl x:Name="LeftViewer" ImageSource="{Binding CompareLeftImage}"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Background="#BB000000" CornerRadius="4" Padding="8,3">
+                        <TextBlock Text="{Binding CompareLeftTitle}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="{StaticResource DividerBrush}"/>
+
+            <!-- Right Slot -->
+            <Border x:Name="RightSlotBorder" Grid.Column="2" BorderBrush="Transparent" BorderThickness="2"
+                    MouseDown="RightSlot_MouseDown">
+                <Grid>
+                    <controls:ZoomableImageControl x:Name="RightViewer" ImageSource="{Binding CompareRightImage}"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Background="#BB000000" CornerRadius="4" Padding="8,3">
+                        <TextBlock Text="{Binding CompareRightTitle}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Filmstrip for 0ms Slot Assignment -->
+        <Border Grid.Row="2" Background="#1C1D20" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Height="94" Padding="6">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding DisplayedPhotos}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="86" Height="74" Margin="2" CornerRadius="4" Padding="2" Cursor="Hand"
+                                    Background="{StaticResource TileBgBrush}"
+                                    MouseLeftButtonDown="FilmstripItem_Click">
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

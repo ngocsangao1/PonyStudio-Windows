@@ -1,0 +1,135 @@
+<UserControl x:Class="PonyStudio.Views.TopBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource ToolbarBgBrush}">
+    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Actions -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="◀" ToolTip="Quay lại" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="4" Margin="0,0,4,0"
+                        IsEnabled="{Binding CanGoBack}" Click="Back_Click"/>
+                <Button Content="▶" ToolTip="Tiến tới" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="4" Margin="0,0,8,0"
+                        IsEnabled="{Binding CanGoForward}" Click="Forward_Click"/>
+
+                <Button Content="Mở thư mục" Style="{StaticResource DarkButtonStyle}" Margin="0,0,6,0" Click="OpenFolder_Click"/>
+                <Button Content="+ Thư mục BN" ToolTip="Tạo thư mục bệnh nhân mới" Style="{StaticResource DarkButtonStyle}" Margin="0,0,6,0" Click="CreateFolder_Click"/>
+                <Button Content="Xuất hàng loạt" ToolTip="Xuất ảnh đã đánh dấu ✓ hoặc cả thư mục theo đúng thứ tự (01_, 02_, ...)" Style="{StaticResource DarkButtonStyle}" Margin="0,0,6,0" Click="BatchExport_Click"/>
+                <Button Content="Làm mới" ToolTip="Làm mới thư mục (F5)" Style="{StaticResource DarkButtonStyle}" Margin="0,0,6,0" Click="Refresh_Click"/>
+                <Button Content="◧" ToolTip="Bật/tắt Sidebar trái" Style="{StaticResource DarkButtonStyle}" Width="30" Padding="4" Margin="0,0,4,0" Click="ToggleLeft_Click"/>
+            </StackPanel>
+
+            <!-- Center Quick Search -->
+            <Border x:Name="SearchBorder" Grid.Column="1" MaxWidth="420" MinWidth="200" Margin="14,0"
+                    Background="#1B1C1E" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                    CornerRadius="6" Padding="8,0" Cursor="IBeam" MouseLeftButtonDown="SearchBorder_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="🔍" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                    <TextBox x:Name="SearchBox" Grid.Column="1"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}"
+                             CaretBrush="White" BorderThickness="0" VerticalAlignment="Center" FontSize="12"
+                             GotFocus="SearchBox_GotFocus" LostFocus="SearchBox_LostFocus"/>
+                    <TextBlock Grid.Column="1" Text="Tìm tên bệnh nhân, nhãn ca bệnh, tên ảnh..."
+                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
+                               FontSize="12" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasSearchText}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Grid.Column="2" Content="×" FontSize="14" FontWeight="Bold"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextSecondaryBrush}"
+                            Cursor="Hand" Padding="4,0" VerticalAlignment="Center"
+                            Visibility="{Binding HasSearchText, Converter={StaticResource BoolToVis}}"
+                            Click="ClearSearch_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- Right Modes & Organize Toggle -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#1B1C1E" CornerRadius="6" Padding="2" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="BtnManage" Content="Manage" ToolTip="Quản lý &amp; duyệt ảnh (Ctrl+1)" Click="ModeManage_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsManageMode}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button x:Name="BtnView" Content="View" ToolTip="Xem ảnh lớn (Ctrl+2)" Click="ModeView_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsViewMode}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button x:Name="BtnCompare" Content="Compare" ToolTip="So sánh 2 ảnh Trước/Sau (Ctrl+3)" Click="ModeCompare_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCompareMode}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button x:Name="BtnDevelop" Content="Develop" ToolTip="Chỉnh sửa không phá hủy (Ctrl+4)" Click="ModeDevelop_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDevelopMode}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Button Content="Organize" ToolTip="Bật/tắt bảng Organize &amp; Properties bên phải" Margin="8,0,0,0" Click="ToggleRight_Click">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource DarkButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowRightSidebar}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource TileSelectedBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
